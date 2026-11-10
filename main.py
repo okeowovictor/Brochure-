@@ -26,15 +26,15 @@ MODEL = "gpt-4o-mini"
 # Now we will take our project from day 1 to the next level
 # BUSINESS CHALLENGE
 #Create a product that builds a Brochure for a company to be used for prospective clients, investors and potential recruits.
-# We will be provided a company name and thier primary website.
+# We will be provided a company name and their primary website.
 
 links = fetch_website_links("https://learn2earn.ng/")
 
 link_system_prompt = """
 You are provided with a list of links found on a website.
-You are able to decide which links would be most relevant to include in a brochure about the company,
-such as links to an About page , or a company page, or Careers/Jobs pages.
-You should response in JSON as in this example:
+You can decide which links would be most relevant to include in a brochure about the company,
+such as links to an About page,or a company page, or Careers/Jobs pages.
+You should responsd in JSON as in this example:
 
 {
     "links": [
@@ -48,7 +48,7 @@ def get_links_user_prompt(url):
     user_prompt = f"""
     Here is the list of links on the website {url}-
     Please decide which of these are relevant web links for a brochure about the company,
-    respond with the full hhttps URL in JSON format.
+    respond with the full https URL in JSON format.
     Do not include Terms of Service, Privacy, email links.
 
     Links(some might be relative links):
@@ -65,7 +65,7 @@ def select_relevant_links(url):
         model = MODEL,
         messages = [
             {"role": "system", "content": link_system_prompt},
-            {"role": "user", "content" : get_links_user_prompt(url)}
+            {"role": "user", "content": get_links_user_prompt(url)}
         ],
         response_format = {"type":"json_object"}
     )
@@ -86,16 +86,16 @@ def fetch_page_and_all_relevant_links(url):
 
 brochure_system_prompt = """
 You are an assistant that analyzes the contents of several relevant pages from a company website
-and creates a short brochure about the company for prospective customers, investors and recruits.
+and creates a short brochure about the company for prospective customers, investors, and recruits.
 Respond in markdown without code blocks.
-Include details of company culture, customers and careers/jobs if you have the information.
+Include details of company culture, customers, and careers/jobs if you have the information.
 """
 
 def get_brochure_user_prompt(company_name, url):
     user_prompt = f"""
 You are looking at a company called: {company_name}
 Here are the contents of its landing page and other relevant pages;
-use this information to build a short brochure of the company in markdown without code blocks.\n\n
+Use this information to build a short brochure of the company in Markdown without code blocks.\n\n
 """
     user_prompt += fetch_page_and_all_relevant_links(url)
     user_prompt = user_prompt[:5_000] # Truncate if more than 5,000 characters
